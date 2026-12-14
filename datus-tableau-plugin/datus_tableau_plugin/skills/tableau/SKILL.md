@@ -1,6 +1,6 @@
 ---
 name: tableau
-description: Discover and synchronize Tableau dashboards and source bundles, and interpret Tableau semantics and DOSI bindings for dashboard-bootstrap conversions into Datus dashboards
+description: Discover and synchronize Tableau dashboards and source bundles, and interpret Tableau semantics and DOSI bindings for context initialization or conversion into Datus visual dashboards
 ---
 
 # Tableau Server
@@ -13,21 +13,26 @@ Do not place credentials in command arguments or echo resolved profile secrets.
 
 - For source synchronization or export, read [references/sync.md](references/sync.md)
   before writing a snapshot. A standalone synchronization ends with its source report.
-- For context/metric construction or conversion into Datus, the main agent first
-  loads the available `dashboard-bootstrap`, then reads
-  [references/rebuild.md](references/rebuild.md) for Tableau guidance. The common
-  workflow owns output selection, confirmation, metric policy and task order.
-  Resolve a supplied URL using [references/source-evidence.md](references/source-evidence.md)
-  before asking for choices already encoded in it. A bounded conversion authorizes
-  necessary additive metrics; honor an explicit existing-metrics-only restriction.
+- For reference SQL or DOSI metric context initialization alone, the main agent
+  first loads `dashboard-bootstrap`, then this skill for source selection and
+  export using [references/sync.md](references/sync.md).
+- For conversion into a Datus project visual dashboard, the main agent first
+  loads `external-bi-dashboard-conversion`, then this skill and
+  [references/rebuild.md](references/rebuild.md). The host conversion workflow
+  owns output selection, confirmation, metric policy and task order. If that
+  skill is unavailable, use legacy `dashboard-bootstrap` only after verifying
+  its visual-dashboard rebuild instructions. A denied load blocks conversion and
+  must be reported as a permission gap. Missing visual workflow support is a host
+  capability gap; use only documented commands and authorized tools.
 - For native evidence interpretation, read
   [references/source-evidence.md](references/source-evidence.md). For a visual
   destination, also read [references/dosi-rebuild.md](references/dosi-rebuild.md)
   for concrete catalogue/binding formats and the read-only rebuild preflight.
-- Inside `gen_visual_dashboard`, load `tableau` and the available common skill to
-  register their supporting-file roots. Read only the references needed for the
-  exact parent handoff at the returned skill_locations. Do not restart main-agent
-  orchestration or author metrics. Return blockers to the parent for clarification.
+- Inside `gen_visual_dashboard`, load the conversion skill when available and
+  authorized and load `tableau` to register their supporting-file roots. Use
+  verified legacy guidance only on an authorized legacy handoff. At the returned
+  skill locations, read only the references needed for the parent handoff.
+  Do not restart orchestration or author metrics. Return blockers to the parent.
 
 Use only the references needed for the selected work. For Datus context or visual
 output, report a missing common workflow or required target tool as a capability
@@ -65,11 +70,11 @@ read-only. Use the server discovery steps below when remote definitions are need
    project, present them and ask the user to pick. Use identifiers returned by
    discovery, not guessed names or Metadata IDs substituted for REST LUIDs.
 
-Do not repeat choices already supplied or uniquely resolved from the URL.
-For context/metric generation or a Datus target, follow the common bootstrap's
-manifest gate before synchronization and finish required metric validation before
-visual generation. Existing DOSI definitions govern target metrics; source
-calculations and SQL are evidence.
+Resolve a supplied URL using [references/source-evidence.md](references/source-evidence.md)
+before asking for choices already encoded in it. Follow any manifest gate of the
+active host workflow before synchronization. For a visual target, finish required
+metric validation before visual generation. Existing DOSI definitions govern
+target metrics; source calculations and SQL are evidence.
 
 The plugin performs remote reads. Synchronization writes local files and uses
 the plugin's permission rules. It does not publish to Tableau or trigger ETL.

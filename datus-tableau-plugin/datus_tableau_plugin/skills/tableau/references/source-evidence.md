@@ -1,7 +1,9 @@
 # Tableau Source Evidence
 
 Use the existing verified bundle; project only selected chart/dependency records
-into dashboard-bootstrap's common source contract. Tableau `assets.json`,
+into the source contract of the active host workflow (`dashboard-bootstrap` for
+context initialization or `external-bi-dashboard-conversion` for visual conversion).
+Tableau `assets.json`,
 `dependencies.json`, `queries.json` and `coverage.json` are separate documents.
 Dependency edges point from consumer to dependency. Inspect full records only
 when the bounded `sync inspect --summary` omits required identities or definitions.

@@ -1,13 +1,35 @@
 ## Apache Superset
-For a request to convert a Superset dashboard URL into a Datus project dashboard,
-first load the available `dashboard-bootstrap` skill, then `superset-query-export`
-and its `references/datus-rebuild.md`. The common workflow reuses existing metrics,
-authors only necessary missing definitions and validates them before delegating
-visual generation. Use `ask_user` in the main agent only for unresolved material
-choices. `superset-dashboard-authoring` creates artifacts IN SUPERSET and is not
-the destination workflow for a Datus conversion. Report a missing common skill or
-profile instead of inventing commands. Standalone Superset operations continue
-through `datus superset` and the corresponding installed skills.
+For conversion or rebuild into a Datus project visual dashboard (including a
+Superset dashboard URL), the main agent must first load
+`external-bi-dashboard-conversion` when available and authorized in the current
+host, then load `superset-query-export` and read `references/datus-rebuild.md`.
+The conversion workflow reuses existing metrics and validates any necessary
+additive metrics before visual generation. Honor an explicit existing-metrics-only
+restriction.
+
+Use legacy `dashboard-bootstrap` for visual conversion only if
+`external-bi-dashboard-conversion` is unavailable. Before using that fallback,
+confirm its instructions still include the visual-dashboard rebuild workflow.
+Its presence in `<available_skills>` alone is insufficient. If permission to
+load `external-bi-dashboard-conversion` is denied, report the permission gap and
+stop the conversion. If it is unavailable without verified legacy support, report
+the host capability gap and stop the conversion. Use only documented commands
+and authorized tools.
+
+For reference SQL or DOSI metric context initialization alone, load
+`dashboard-bootstrap` first, then `superset-query-export`. Report a missing or
+inaccessible required skill or profile.
+
+Inside `gen_visual_dashboard`, load `external-bi-dashboard-conversion` when
+available and authorized, and `superset-query-export` to register supporting-file
+roots. On an authorized legacy handoff, the same verified legacy fallback applies.
+At the returned skill locations, read only the references needed for the parent
+handoff. Do not restart orchestration or author metrics. Return permission gaps
+and missing required guidance to the parent.
+
+Use `ask_user` in the main agent only for unresolved material choices. For
+in-Superset authoring, use `superset-dashboard-authoring`. Standalone Superset
+operations continue through `datus superset` and the corresponding installed skills.
 
 {% if profiles %}
 Configured environments:

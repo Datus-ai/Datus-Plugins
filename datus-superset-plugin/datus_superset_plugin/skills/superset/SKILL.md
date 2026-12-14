@@ -17,8 +17,15 @@ Use this skill for analysis and BI delivery on a configured Superset instance.
 
 Use `datus superset <group> -h` and `datus superset <group> <command> -h` for exact arguments. Prefer typed commands. Use `api call METHOD /api/v1/...` only for official endpoints that lack a typed command; absolute URLs and `..` paths are rejected.
 
-For a Datus project dashboard conversion (including a source URL), first load
-`dashboard-bootstrap`, then `superset-query-export` and its Datus rebuild reference.
-Do not create the destination on Superset or delegate before required metrics
-exist. For reusable project SQL context, load `superset-query-export`. Only when
-the requested destination is Superset, load `superset-dashboard-authoring`.
+For conversion into a Datus project visual dashboard (including a source URL),
+load the host's `external-bi-dashboard-conversion` first, then
+`superset-query-export` and its `references/datus-rebuild.md`. Use
+`dashboard-bootstrap` for visual conversion only when the conversion skill is
+unavailable and the host's bootstrap instructions explicitly support visual
+rebuilding. Report a denied conversion skill as a permission gap and missing
+visual support as a capability gap.
+
+For reference SQL or DOSI metric context initialization alone, load
+`dashboard-bootstrap`, then `superset-query-export`. For standalone query export,
+use `superset-query-export`. For dashboards authored in Superset, use
+`superset-dashboard-authoring`.

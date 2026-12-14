@@ -1,9 +1,11 @@
 # Superset Source to Datus Dashboard
 
-This is platform guidance for the single `dashboard-bootstrap` workflow. The
-requested target is a Datus project dashboard, not a new dashboard on Superset.
-Keep source operations read-only apart from the local export; do not create,
-update, import, publish, refresh or delete source BI artifacts.
+This reference supplies Superset source and handoff guidance to
+`external-bi-dashboard-conversion` or a verified legacy visual rebuild workflow.
+For context initialization through `dashboard-bootstrap`, use the source
+resolution and export sections as needed. Keep source operations read-only apart
+from the local export; do not create, update, import, publish, refresh or delete
+source BI artifacts.
 
 ## Resolve a pasted URL before export
 
@@ -31,7 +33,7 @@ network access. A 401/403 is an access problem, not evidence of an empty dashboa
 
 ## Export and preserve analytical intent
 
-After the common workflow's selected-scope gate, run its documented
+After the active host workflow's selected-scope gate, run the documented
 `context export-dashboard DASHBOARD_ID` once. Read the returned output directory
 and manifest; verify selected dashboard/chart IDs, query statuses, files and
 checksums. Preserve chart-to-query/source relationships and failures. Only
@@ -58,8 +60,10 @@ rediscovery before `task(type="gen_visual_dashboard", ...)`.
 
 Pass exact source scope/checksums, complete successful SQL, bounded original chart
 intent and filters, target datasource/model, metric identities, blockers and
-allowed differences. Load common visual/validation references in the destination
-node. Use its actual metric discovery and `save_metric_query_template`; normal
+allowed differences. In `gen_visual_dashboard`, load the authorized conversion
+skill when available and `superset-query-export` to register their supporting-file
+roots. Use only the visual/validation and platform references needed for the parent
+handoff. Use actual metric discovery and `save_metric_query_template`; normal
 SQL fallback needs explicit scope and the existing artifact-tool contract.
 Exported files, compiled SQL, query trials, rendered preview and publication are
 separate outcomes. There is no Superset-specific DOSI preflight command here;

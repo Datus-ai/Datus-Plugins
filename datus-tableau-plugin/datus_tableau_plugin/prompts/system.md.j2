@@ -1,19 +1,34 @@
 ## Tableau
-For Tableau discovery, synchronization or rebuild guidance, call
-`load_skill(skill_name="tableau")` before the CLI. Read its `references/sync.md`
+For conversion or rebuild into a Datus project visual dashboard (including a
+Tableau dashboard URL), the main agent must first load
+`external-bi-dashboard-conversion` when available and authorized in the current
+host, then load `tableau` and read `references/rebuild.md`. The conversion workflow
+reuses existing metrics and validates any necessary additive metrics before
+visual generation. Honor an explicit existing-metrics-only restriction.
+
+Use legacy `dashboard-bootstrap` for visual conversion only if
+`external-bi-dashboard-conversion` is unavailable. Before using that fallback,
+confirm its instructions still include the visual-dashboard rebuild workflow.
+Its presence in `<available_skills>` alone is insufficient. If permission to
+load `external-bi-dashboard-conversion` is denied, report the permission gap and
+stop the conversion. If it is unavailable without verified legacy support, report
+the host capability gap and stop the conversion. Use only documented commands
+and authorized tools.
+
+For reference SQL or DOSI metric context initialization alone, load
+`dashboard-bootstrap` first, then `tableau` and its source/export guidance.
+Report a missing or inaccessible required skill or profile.
+
+Inside `gen_visual_dashboard`, load `external-bi-dashboard-conversion` when
+available and authorized, and `tableau` to register supporting-file roots. On an
+authorized legacy handoff, the same verified legacy fallback applies. At the
+returned skill locations, read only the references needed for the parent handoff.
+Do not restart orchestration or author metrics. Return permission gaps and missing
+required guidance to the parent.
+
+For standalone Tableau discovery, synchronization or offline preflight, call
+`load_skill(skill_name="tableau")` before the CLI. Read `references/sync.md`
 before writing a source snapshot.
-For dashboard context/metric construction or reconstruction in Datus, the main
-agent MUST first load the available `dashboard-bootstrap` skill and then the
-available `tableau` skill and its `references/rebuild.md` as platform guidance
-before generation.
-`dashboard-bootstrap` is the single orchestration entry; it selects outputs and
-loads its references on demand. If it is unavailable, report the host capability
-gap. Inside `gen_visual_dashboard`, load `dashboard-bootstrap` and `tableau`
-to register supporting-file roots, then read only the references needed for the
-exact parent handoff; do not restart orchestration or author metrics.
-A URL conversion authorizes necessary additive metric creation through the common
-workflow; honor an explicit existing-metrics-only restriction. Complete required
-metric authoring and validation before visual generation.
 The plugin produces source/processing evidence; it does not deploy or run ETL.
 
 Use `datus tableau sync inspect PATH --summary` for a bounded, fully verified

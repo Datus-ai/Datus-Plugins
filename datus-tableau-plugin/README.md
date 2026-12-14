@@ -120,7 +120,11 @@ The plugin reads metadata and native definitions. It never publishes to Tableau,
 
 Metadata API must be enabled and accessible. Native download permissions are needed for complete layouts, calculations and processing definitions. Downloads exclude extracts where the API supports that option; packaged flow data is discarded during definition parsing. Unsupported transformations, hidden lineage and failed downloads are reported explicitly. A source bundle is not proof of complete runtime SQL recovery or numerical equivalence.
 
-Use the common `dashboard-bootstrap` skill for requested context/metrics and Datus dashboard output. Load the bundled `tableau` skill and read its `references/rebuild.md` as platform guidance; its references keep Tableau source semantics and DOSI binding/preflight details with the plugin. An explicit dashboard-URL conversion request enters the common workflow automatically, reuses existing metrics and completes necessary additive metric authoring and validation before visual generation. Source SQL is evidence; it is never a silent fallback for an unmatched metric. An existing-metrics-only request preserves that restriction; unresolved source identity, conflicting definitions and unsupported calculations remain visible in the mapping report.
+For reference SQL or DOSI metric context initialization alone, load
+`dashboard-bootstrap` first, then `tableau` for source selection and export.
+For Tableau dashboard conversion into a Datus project visual dashboard, load the
+host's authorized `external-bi-dashboard-conversion` skill first, then `tableau`
+and its `references/rebuild.md`.
 
 Native worksheet checks follow exact datasource-qualified field and column-instance
 bindings through used calculation dependencies, including worksheet-local fields.
@@ -263,11 +267,21 @@ formulas, chart layouts or row data are returned in the summary.
 
 ## DOSI-based SaaS rebuilding
 
-The common `dashboard-bootstrap` owns output selection, metric-before-visual
-execution order and acceptance. The `tableau` skill and its plugin-local
-rebuild references supply native source interpretation, coverage rules and the DOSI
-binding/preflight contract. The existing visual agent owns metric-tool trials,
-render generation and finalization; publication uses the existing SaaS flow.
+`external-bi-dashboard-conversion` owns output selection, metric policy, task
+order and acceptance. A dashboard URL conversion reuses suitable metrics and
+validates necessary additive metrics before visual generation. Explicit
+existing-metrics-only requests keep that restriction. Source SQL remains evidence,
+and unresolved source identity, conflicting definitions and unsupported
+calculations remain visible in the mapping report.
+
+If the conversion skill is unavailable, use legacy `dashboard-bootstrap` only
+when the installed host skill still documents visual rebuilding. A permission
+denial stops conversion, and missing visual workflow support is reported as a host
+capability gap.
+
+The `tableau` skill and its rebuild references supply native source interpretation,
+coverage rules and DOSI binding/preflight. The visual agent owns metric-tool trials,
+render generation and finalization. Publication uses the existing SaaS flow.
 
 Run its deterministic, read-only preflight through the managed CLI:
 
