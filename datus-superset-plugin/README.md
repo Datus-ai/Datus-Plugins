@@ -25,15 +25,19 @@ redacted source snapshot and `manifest.json` under
 ## Convert a dashboard into Datus
 
 A request such as “Convert this dashboard into a Datus project dashboard: URL”
-loads the host's common `dashboard-bootstrap` skill, then
+loads the host's authorized `external-bi-dashboard-conversion` skill, then
 `superset-query-export` and its `references/datus-rebuild.md`. The guide resolves
 Superset dashboard URLs, slugs and permalinks to verified IDs before export.
-The common workflow reuses suitable metrics and authors only missing metrics
+The conversion workflow reuses suitable metrics and authors only missing metrics
 needed by selected charts before invoking `gen_visual_dashboard`. Explicit
 existing-metrics-only and plan-only instructions are retained.
 
-`superset-dashboard-authoring` creates dashboards in Superset; Datus target
-authoring uses the common host workflow. Unresolved material source or business
-choices go to the main agent's `ask_user` tool after read-only discovery.
-This routing requires the updated host skill; version 0.1.1 ships the
-Superset-specific guide with the plugin.
+If the conversion skill is unavailable, legacy `dashboard-bootstrap` can serve
+as the visual workflow only if the host's installed version still documents
+visual rebuilding. A permission denial stops conversion, and missing visual
+workflow support is reported as a host capability gap.
+
+For reference SQL or DOSI metric context initialization alone, load
+`dashboard-bootstrap` first, then `superset-query-export`. For dashboards in
+Superset, use `superset-dashboard-authoring`. Unresolved material source or
+business choices go to the main agent's `ask_user` tool after read-only discovery.

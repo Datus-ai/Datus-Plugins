@@ -1,20 +1,18 @@
-# Tableau Guidance for Dashboard Bootstrap
+# Tableau Source to Datus Dashboard
 
-`dashboard-bootstrap` owns the main-agent workflow, output selection, metric policy,
-confirmation, builtin task order and acceptance. This reference supplies Tableau
-source interpretation and the local binding evaluator through the `tableau` skill.
-Load the available `dashboard-bootstrap` skill before main-agent orchestration; do not restart it
-when this reference is loaded as its platform guidance. Inside `gen_visual_dashboard`,
-load the available common skill to register its supporting-file root, then consume
-the exact parent handoff and only the needed references without delegating tasks
-or running context/metric authoring. If the common bootstrap skill or required
-metric artifact tools are unavailable, report the host capability gap instead of
-inventing commands or a second migration workflow.
+`external-bi-dashboard-conversion` owns main-agent orchestration for visual
+conversion, including metric policy, task order and acceptance. This reference
+supplies Tableau source interpretation and local DOSI binding preflight. It also
+supports a verified legacy visual rebuild workflow during migration.
+Inside `gen_visual_dashboard`, load the authorized conversion skill when available
+and `tableau` to register the supporting-file roots. Read only the references
+needed for the parent handoff. Do not restart orchestration or author metrics.
+Return permission gaps and missing required guidance or tools to the parent.
 
 ## Natural-language URL conversion
 
 A request to convert a Tableau dashboard URL into a Datus project dashboard is
-sufficient output intent: load the common bootstrap and follow its bounded
+sufficient output intent. Follow the active conversion workflow's bounded
 execution authorization. Resolve the URL with
 [source-evidence.md](source-evidence.md) before asking for
 project/dashboard choices already encoded in it. Clarify only remaining material
@@ -39,10 +37,11 @@ ambiguities through main-agent `ask_user`; a child returns blockers to its paren
 
 ## Join the common workflow
 
-Follow the selected `dashboard-bootstrap` outputs. A source-only request does not
-create a Datus dashboard; a rebuild request does not automatically index SQL or
-create metrics. Conversion into Datus defaults to `create_missing`: reuse existing definitions
-and let the common workflow run `semantic_modeling` only for necessary missing
+Follow the outputs selected by the active conversion workflow. Index reference
+SQL only when selected. Reference SQL or DOSI metric context initialization alone
+runs through `dashboard-bootstrap`.
+Conversion into Datus defaults to `create_missing`. Reuse existing definitions
+and let the conversion workflow run `semantic_modeling` only for necessary missing
 selected metrics. An explicit existing-metrics-only request keeps `reuse_only`. Complete
 that task's validation/reconciliation before destination authoring. Existing
 conflicting definitions cannot be overwritten without explicit edit scope.
@@ -60,7 +59,7 @@ runtime; do not hand-write `.metric.json` files on older hosts.
 
 ## Outcomes
 
-Return exact source-to-target IDs and semantic differences to the common bootstrap
+Return exact source-to-target IDs and semantic differences to the conversion
 report. Preserve original coverage and distinguish source synchronization, derived
 processing definitions, metric validation, actual metric-backed query saves,
 render validation and publication. Unresolved native semantics and missing required

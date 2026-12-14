@@ -2,16 +2,15 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import re
 import tomllib
+from pathlib import Path
 
-from jinja2 import Environment, FileSystemLoader, StrictUndefined
 import pytest
 import yaml
-
 from datus_tableau_plugin import cli
 from datus_tableau_plugin.cli import build_parser, main
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from test_sync import Client
 
 ROOT = Path(__file__).parents[1]
@@ -185,6 +184,45 @@ def test_prompt_and_bundled_skills():
         )
 
 
+def test_system_prompt_routes_dashboard_requests_by_output():
+    manifest = yaml.safe_load((PKG / "datus-plugin.yml").read_text())
+    template = Environment(
+        loader=FileSystemLoader(PKG), undefined=StrictUndefined
+    ).get_template(manifest["system_prompt"])
+    prompt = " ".join(
+        template.render(
+            plugin_name="tableau", profiles={}, config_path=None, config_mutable=False
+        ).split()
+    )
+    assert (
+        "first load `external-bi-dashboard-conversion` when available and authorized"
+        in prompt
+    )
+    assert "then load `tableau` and read `references/rebuild.md`" in prompt
+    assert "load `dashboard-bootstrap` first, then `tableau`" in prompt
+    assert "only if `external-bi-dashboard-conversion` is unavailable" in prompt
+    assert (
+        "confirm its instructions still include the visual-dashboard rebuild workflow"
+        in prompt
+    )
+    assert "presence in `<available_skills>` alone is insufficient" in prompt
+    assert (
+        "If permission to load `external-bi-dashboard-conversion` is denied, "
+        "report the permission gap and stop the conversion" in prompt
+    )
+    assert (
+        "without verified legacy support, report the host capability gap and stop the conversion"
+        in prompt
+    )
+    assert (
+        "Inside `gen_visual_dashboard`, load `external-bi-dashboard-conversion` when "
+        "available and authorized, and `tableau` to register supporting-file roots"
+        in prompt
+    )
+    assert "read only the references needed for the parent handoff" in prompt
+    assert "Do not restart orchestration or author metrics" in prompt
+
+
 def test_tableau_supporting_references_are_reachable_within_one_skill_root():
     """All platform guidance must be readable under the single registered root."""
     root = (PKG / "skills/tableau").resolve()
@@ -210,3 +248,17 @@ def test_tableau_supporting_references_are_reachable_within_one_skill_root():
         "source-evidence.md",
         "dosi-rebuild.md",
     }
+    guidance = " ".join(entry.read_text().split())
+    assert (
+        "first loads `dashboard-bootstrap`, then this skill for source selection and export"
+        in guidance
+    )
+    assert (
+        "first loads `external-bi-dashboard-conversion`, then this skill and"
+        in guidance
+    )
+    assert (
+        "use legacy `dashboard-bootstrap` only after verifying its visual-dashboard rebuild instructions"
+        in guidance
+    )
+    assert "A denied load blocks conversion" in guidance

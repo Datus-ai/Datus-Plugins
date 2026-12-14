@@ -1,18 +1,31 @@
 ---
 name: superset-query-export
-description: Resolve Superset dashboard URLs and export chart SQL/source evidence for project context or dashboard-bootstrap reconstruction as Datus dashboards
+description: Resolve Superset dashboard URLs and export chart SQL and source evidence for project context initialization or conversion into Datus visual dashboards
 ---
 
 # Superset Query Export
 
-For conversion into a Datus project dashboard, load the available
-`dashboard-bootstrap` in the main agent before export, then read
-[references/datus-rebuild.md](references/datus-rebuild.md). It owns output scope,
-necessary additive metric authoring, clarification, task order and completion.
-In a visual child, load the skill only for supporting references; do not restart
-orchestration. Standalone source export remains available.
+For visual conversion, the main agent first loads
+`external-bi-dashboard-conversion`, then this skill and
+[references/datus-rebuild.md](references/datus-rebuild.md). The host conversion
+workflow owns output scope, metric policy, task order and acceptance. If that
+skill is unavailable, use legacy `dashboard-bootstrap` only after verifying its
+visual-dashboard rebuild instructions. A denied load blocks conversion and must
+be reported as a permission gap. Missing visual workflow support is a host
+capability gap; use only documented commands and authorized tools.
 
-Run after source selection and the common workflow's execution gate:
+For reference SQL or DOSI metric context initialization alone, first load
+`dashboard-bootstrap`, then this skill for source export. For a source URL, use
+the [URL resolution guidance](references/datus-rebuild.md#resolve-a-pasted-url-before-export).
+Standalone source export remains available directly through this skill.
+
+Inside `gen_visual_dashboard`, load the conversion skill when available and
+authorized and load `superset-query-export` to register the supporting-file roots.
+Use verified legacy guidance only on an authorized legacy handoff. Read only the
+references needed for the parent handoff. Do not restart orchestration or author
+metrics; return any permission gaps or missing required guidance to the parent.
+
+Run after source selection and any execution gate of the active host workflow:
 
 ```bash
 datus superset context export-dashboard <dashboard-id>

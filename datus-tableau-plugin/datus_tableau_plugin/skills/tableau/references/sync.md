@@ -32,9 +32,11 @@ Use `--output-root DIR` to select a workspace output root (default
 `bi_sources/tableau/`). `--overwrite` replaces an existing snapshot only when
 that replacement is authorized. Optional `--external-source FILE` is repeatable;
 `--source-bindings FILE` and `--dialect DIALECT` supply offline processing inputs.
-For a Datus conversion, follow the loaded `dashboard-bootstrap` manifest gate
-before synchronization. These examples and options provide the invocation
-contract; do not probe `sync run --help` before emitting that manifest.
+Before synchronization, follow any manifest gate of the active host workflow.
+For visual conversion, that is `external-bi-dashboard-conversion` or a verified
+legacy visual rebuild workflow. For context initialization alone, follow
+`dashboard-bootstrap`. These examples and options provide the invocation
+contract; do not probe `sync run --help` before emitting a required manifest.
 
 Read the command's returned output directory rather than guessing its slug.
 Inspect that bundle offline with `sync inspect` before consuming any files.
@@ -81,9 +83,8 @@ execute downloaded scripts, apply DDL or run pipeline jobs.
 
 Report successful, partial and failed objects separately, including unsupported
 semantics and remaining ETL dependencies. Source packages include definitions,
-not business extracts. For requested reference SQL/metrics or Datus dashboard output, return the
-verified selection to `dashboard-bootstrap`, reading [rebuild.md](rebuild.md)
-for platform guidance. The common workflow owns metric-before-visual ordering; the plugin owns
-DOSI binding/preflight and SQL-first processing contracts. A standalone sync stops
-after its source report. Synchronization does not by itself
-prove numerical correctness or completed SaaS migration.
+not business extracts. Return verified source evidence to the active host
+workflow. For visual conversion, [rebuild.md](rebuild.md) provides platform
+guidance for the handoff and DOSI binding/preflight. A standalone sync stops
+after its source report. Synchronization does not by itself prove numerical
+correctness or completed SaaS migration.
